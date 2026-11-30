@@ -26,7 +26,7 @@
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
 
-        <spring-boot-dependencies.version>4.1.1</spring-boot-dependencies.version>
+        <spring-boot-dependencies.version>4.2.0</spring-boot-dependencies.version>
 
         <!-- OpenTelemetry Dependencies -->
         <opentelemetry-instrumentation.version>2.31.1</opentelemetry-instrumentation.version>
@@ -42,7 +42,7 @@
         <build-helper-maven-plugin>3.6.0</build-helper-maven-plugin> <!-- itest -->
 
         <!-- Internal Dependencies -->
-        <ch-boms.version>0.1.32</ch-boms.version>
+        <ch-boms.version>0.1.42</ch-boms.version>
 
         <!-- 3rd Party dependencies -->
         <cucumber.version>7.20.1</cucumber.version>
@@ -148,19 +148,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
-            <exclusions>
-                <!-- Exclude the default embedded Tomcat server -->
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-tomcat</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
-        <!-- Include the Jetty server as the embedded server -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-jetty</artifactId>
         </dependency>
 
         <dependency>
@@ -171,11 +158,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-logging</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>io.opentelemetry.instrumentation</groupId>
-            <artifactId>opentelemetry-spring-boot-starter</artifactId>
         </dependency>
 
         <dependency>

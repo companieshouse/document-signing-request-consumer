@@ -1,5 +1,7 @@
 package uk.gov.companieshouse.documentsigningrequestconsumer;
 
+import consumer.exception.NonRetryableErrorException;
+import consumer.exception.RetryableErrorException;
 import org.jspecify.annotations.NonNull;
 import org.springframework.kafka.annotation.BackOff;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -8,8 +10,7 @@ import org.springframework.kafka.retrytopic.DltStrategy;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 import uk.gov.companieshouse.documentsigning.SignDigitalDocument;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.NonRetryableException;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.RetryableException;
+import uk.gov.companieshouse.logging.Logger;
 
 /**
  * Consumes messages from the configured main Kafka topic.
@@ -19,10 +20,12 @@ public class Consumer {
 
     private final DocumentService service;
     private final MessageFlags messageFlags;
+    private final Logger logger;
 
-    public Consumer(DocumentService service, MessageFlags messageFlags) {
+    public Consumer(DocumentService service, MessageFlags messageFlags, Logger logger) {
         this.service = service;
         this.messageFlags = messageFlags;
+        this.logger = logger;
     }
 
     /**
@@ -43,17 +46,21 @@ public class Consumer {
             backOff = @BackOff(delayString = "${consumer.backoff-delay}"),
             dltTopicSuffix = "-error",
             dltStrategy = DltStrategy.FAIL_ON_ERROR,
-            include = RetryableException.class
+            include = RetryableErrorException.class
     )
     public void consume(final Message<@NonNull SignDigitalDocument> message) {
+        logger.info("consume() method called.");
         try {
-            service.processMessage(new ServiceParameters(message.getPayload()));
+            SignDigitalDocument document = message.getPayload();
+            ServiceParameters parameters = new ServiceParameters(document);
 
-        } catch (RetryableException e) {
+            service.processMessage(parameters);
+
+        } catch (RetryableErrorException e) {
             messageFlags.setRetryable(true);
             throw e;
 
-        } catch(NonRetryableException e) {
+        } catch(NonRetryableErrorException e) {
             messageFlags.setRetryable(false);
             throw e;
         }

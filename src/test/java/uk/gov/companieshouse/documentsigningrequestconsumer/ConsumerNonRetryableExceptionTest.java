@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.Constants.DOCUMENT;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.Constants.SAME_PARTITION_KEY;
 
+import consumer.exception.NonRetryableErrorException;
 import java.time.Duration;
 import java.util.concurrent.Future;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -25,7 +26,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.companieshouse.documentsigning.SignDigitalDocument;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.NonRetryableException;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -51,7 +51,7 @@ class ConsumerNonRetryableExceptionTest {
     @Test
     void testRepublishToInvalidMessageTopicIfNonRetryableExceptionThrown() {
         // Given:
-        doThrow(NonRetryableException.class).when(service).processMessage(new ServiceParameters(DOCUMENT));
+        doThrow(NonRetryableErrorException.class).when(service).processMessage(new ServiceParameters(DOCUMENT));
 
         ProducerRecord<String, SignDigitalDocument> message = new ProducerRecord<>(
                 "echo", 0, System.currentTimeMillis(), SAME_PARTITION_KEY, DOCUMENT);

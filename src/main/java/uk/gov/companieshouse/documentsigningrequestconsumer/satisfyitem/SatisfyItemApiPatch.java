@@ -3,6 +3,8 @@ package uk.gov.companieshouse.documentsigningrequestconsumer.satisfyitem;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.ApiUtils.getLogMap;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.MessageKeys.GROUP_ITEM;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.MessageKeys.ORDER_ID;
+
+import consumer.exception.NonRetryableErrorException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import uk.gov.companieshouse.api.error.ApiErrorResponseException;
@@ -12,13 +14,12 @@ import uk.gov.companieshouse.api.handler.satisfyitem.request.PrivateSatisfyItemU
 import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.model.satisfyitem.SatisfyItemApi;
 import uk.gov.companieshouse.documentsigningrequestconsumer.ApiClientService;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.NonRetryableException;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.RetryableException;
 import uk.gov.companieshouse.documentsigningrequestconsumer.ServiceParameters;
 import uk.gov.companieshouse.logging.Logger;
 
 @Component
 public class SatisfyItemApiPatch {
+
     private final ApiClientService apiClientService;
     private final Logger logger;
 
@@ -31,7 +32,6 @@ public class SatisfyItemApiPatch {
      * @param parameters Kafka message payload
      * @param status status
      * @param documentLocation document location in S3
-     * @throws RetryableException to attempt retry if something fails
      */
     public void satisfyItem(ServiceParameters parameters, int status, String documentLocation)
         throws ApiErrorResponseException, URIValidationException {
@@ -61,7 +61,7 @@ public class SatisfyItemApiPatch {
         // Correct format check.
         //
         if (!URIValidator.validate(PrivateSatisfyItemURIPattern.getCompiledSatisfyItemsURIPattern(), groupItem))
-            throw new NonRetryableException(
+            throw new NonRetryableErrorException(
                 "Invalid GroupItem: " +
                 groupItem +
                 " Must be in format: " +

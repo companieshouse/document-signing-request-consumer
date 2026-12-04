@@ -5,6 +5,7 @@ import static uk.gov.companieshouse.documentsigningrequestconsumer.ApiUtils.mapM
 import static uk.gov.companieshouse.documentsigningrequestconsumer.DocumentSigningService.SIGN_PDF_URI;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.MessageKeys.GROUP_ITEM;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.MessageKeys.ORDER_ID;
+
 import org.springframework.stereotype.Component;
 import uk.gov.companieshouse.api.error.ApiErrorResponseException;
 import uk.gov.companieshouse.api.handler.exception.URIValidationException;
@@ -12,7 +13,6 @@ import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.model.documentsigning.SignPDFApi;
 import uk.gov.companieshouse.api.model.documentsigning.SignPDFResponseApi;
 import uk.gov.companieshouse.documentsigningrequestconsumer.ApiClientService;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.RetryableException;
 import uk.gov.companieshouse.documentsigningrequestconsumer.ServiceParameters;
 import uk.gov.companieshouse.environment.EnvironmentReader;
 import uk.gov.companieshouse.logging.Logger;
@@ -31,7 +31,6 @@ public class SignDocumentApiPost {
     /**
      * Extract the message to build request to sign document
      * @param parameters the fields present with the message
-     * @throws RetryableException to attempt retry if something fails
      */
     public ApiResponse<SignPDFResponseApi> signDocument(ServiceParameters parameters)
         throws ApiErrorResponseException, URIValidationException {

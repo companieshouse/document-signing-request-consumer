@@ -67,7 +67,25 @@ management:
 
 server:
   port: ${DOCUMENT_SIGNING_REQUEST_CONSUMER_PORT:8181}
+  shutdown:
+    graceful:
+      enabled: true
+      period: 30s
 
   # Default application root path
   servlet:
     context-path: /document-signing-request-consumer
+
+logging:
+  level:
+    org.apache.kafka.clients.consumer: ${KAFKA_LOGGING_LEVEL:ERROR}
+    org.apache.kafka.clients: ${KAFKA_LOGGING_LEVEL:ERROR}
+    org.apache.kafka: ${KAFKA_LOGGING_LEVEL:ERROR}
+    org.springframework.kafka: ${KAFKA_LOGGING_LEVEL:ERROR}
+    org.springframework.kafka.listener: ${KAFKA_LOGGING_LEVEL:ERROR}
+    org.apache.kafka.clients.NetworkClient: WARN
+    org.apache.kafka.clients.admin: WARN
+    # Must stay at WARN regardless of KAFKA_LOGGING_LEVEL: the sticky assignor logs its live assignment Map as the
+    # first argument, and the CH structured-logging layout treats that Map as its data map and inserts "event" and
+    # "created" String entries into it, corrupting the assignment (ClassCastException, endless rebalance).
+    org.apache.kafka.clients.consumer.internals.AbstractStickyAssignor: WARN

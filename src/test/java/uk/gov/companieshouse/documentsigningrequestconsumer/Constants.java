@@ -1,9 +1,9 @@
 package uk.gov.companieshouse.documentsigningrequestconsumer;
 
-import uk.gov.companieshouse.documentsigning.SignDigitalDocument;
-import uk.gov.companieshouse.documentsigning.CoverSheetDataRecord;
 import java.util.HashMap;
 import java.util.Map;
+import uk.gov.companieshouse.documentsigning.CoverSheetDataRecord;
+import uk.gov.companieshouse.documentsigning.SignDigitalDocument;
 
 public class Constants {
 

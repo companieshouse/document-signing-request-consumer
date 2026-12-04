@@ -78,6 +78,7 @@ server:
 
 logging:
   level:
+    org.apache.kafka.clients.consumer: ${KAFKA_LOGGING_LEVEL:ERROR}
     org.apache.kafka.clients: ${KAFKA_LOGGING_LEVEL:ERROR}
     org.apache.kafka: ${KAFKA_LOGGING_LEVEL:ERROR}
     org.springframework.kafka: ${KAFKA_LOGGING_LEVEL:ERROR}

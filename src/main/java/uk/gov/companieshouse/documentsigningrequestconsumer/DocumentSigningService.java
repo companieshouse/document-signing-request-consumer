@@ -5,13 +5,13 @@ import static uk.gov.companieshouse.documentsigningrequestconsumer.ApiUtils.getL
 import static uk.gov.companieshouse.documentsigningrequestconsumer.MessageKeys.GROUP_ITEM;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.MessageKeys.ORDER_ID;
 
+import consumer.exception.NonRetryableErrorException;
+import consumer.exception.RetryableErrorException;
 import org.springframework.stereotype.Service;
 import uk.gov.companieshouse.api.error.ApiErrorResponseException;
 import uk.gov.companieshouse.api.handler.exception.URIValidationException;
 import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.model.documentsigning.SignPDFResponseApi;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.NonRetryableException;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.RetryableException;
 import uk.gov.companieshouse.documentsigningrequestconsumer.satisfyitem.SatisfyItemApiPatch;
 import uk.gov.companieshouse.documentsigningrequestconsumer.signdocument.SignDocumentApiPost;
 import uk.gov.companieshouse.logging.Logger;
@@ -40,8 +40,8 @@ public class DocumentSigningService implements DocumentService {
     /**
      * Use Kafka message content to digitally sign a document. Update document status with SATISFIED.
      * @param parameters Kafka message
-     * @throws RetryableException attempt retry if something retryable fails (ApiErrorResponseException, URIValidationException)
-     * @throws NonRetryableException (Exception)
+     * @throws RetryableErrorException attempt retry if something retryable fails (ApiErrorResponseException, URIValidationException)
+     * @throws NonRetryableErrorException (Exception)
      */
     @Override
     public void processMessage(final ServiceParameters parameters) {
@@ -65,16 +65,16 @@ public class DocumentSigningService implements DocumentService {
 
         } catch (ApiErrorResponseException apiException) {
             logger.error("Error response from INTERNAL API: " + apiException, getLogMap(orderId, itemGroupId, apiException));
-            throw new RetryableException("Attempting retry due to failed response", apiException);
+            throw new RetryableErrorException("Attempting retry due to failed response", apiException);
 
         } catch (URIValidationException uriException) {
             logger.error("Error with URI: " + uriException, getLogMap(orderId, itemGroupId, uriException));
-            throw new RetryableException("Attempting retry due to URI validation error", uriException);
+            throw new RetryableErrorException("Attempting retry due to URI validation error", uriException);
 
         } catch (Exception exception) {
             final var rootCause = getRootCause(exception);
             logger.error("NonRetryable Error: " + rootCause, getLogMap(orderId, itemGroupId, rootCause));
-            throw new NonRetryableException("DocumentSigningService.processMessage: ", rootCause);
+            throw new NonRetryableErrorException("DocumentSigningService.processMessage: ", exception);
         }
     }
 }

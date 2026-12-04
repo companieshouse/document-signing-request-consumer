@@ -11,6 +11,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.Constants.DOCUMENT;
 
+import consumer.exception.NonRetryableErrorException;
+import consumer.exception.RetryableErrorException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,8 +23,6 @@ import uk.gov.companieshouse.api.error.ApiErrorResponseException;
 import uk.gov.companieshouse.api.handler.exception.URIValidationException;
 import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.model.documentsigning.SignPDFResponseApi;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.NonRetryableException;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.RetryableException;
 import uk.gov.companieshouse.documentsigningrequestconsumer.satisfyitem.SatisfyItemApiPatch;
 import uk.gov.companieshouse.documentsigningrequestconsumer.signdocument.SignDocumentApiPost;
 import uk.gov.companieshouse.logging.Logger;
@@ -49,7 +49,7 @@ class DocumentSigningServiceTest {
         doThrow(ApiErrorResponseException.class)
             .when(signDocumentApiPostMock).signDocument(any());
         // Then
-        assertThrows(RetryableException.class,
+        assertThrows(RetryableErrorException.class,
             () -> documentSigningService.processMessage(messageParams));
     }
 
@@ -61,7 +61,7 @@ class DocumentSigningServiceTest {
         doThrow(URIValidationException.class)
             .when(signDocumentApiPostMock).signDocument(any());
         // Then
-        assertThrows(RetryableException.class,
+        assertThrows(RetryableErrorException.class,
             () -> documentSigningService.processMessage(messageParams));
     }
 
@@ -73,7 +73,7 @@ class DocumentSigningServiceTest {
         doThrow(RuntimeException.class)
             .when(signDocumentApiPostMock).signDocument(any());
         // Then
-        assertThrows(NonRetryableException.class,
+        assertThrows(NonRetryableErrorException.class,
             () -> documentSigningService.processMessage(messageParams));
     }
 

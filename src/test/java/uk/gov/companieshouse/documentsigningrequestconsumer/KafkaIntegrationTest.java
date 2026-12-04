@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doThrow;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.Constants.DOCUMENT;
 import static uk.gov.companieshouse.documentsigningrequestconsumer.Constants.SAME_PARTITION_KEY;
 
+import consumer.exception.NonRetryableErrorException;
 import java.time.Duration;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -21,7 +22,6 @@ import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.companieshouse.documentsigning.SignDigitalDocument;
-import uk.gov.companieshouse.documentsigningrequestconsumer.exception.NonRetryableException;
 
 @SpringBootTest
 @EmbeddedKafka(partitions = 1, topics = { "echo", "echo-retry", "echo-error", "echo-invalid" })
@@ -40,7 +40,7 @@ class KafkaIntegrationTest {
 
     @Test
     void shouldEchoMessage() {
-        doThrow(new NonRetryableException("Non-retryable error")).when(service).processMessage(any(ServiceParameters.class));
+        doThrow(new NonRetryableErrorException("Non-retryable error")).when(service).processMessage(any(ServiceParameters.class));
 
         ProducerRecord<String, SignDigitalDocument> message = new ProducerRecord<>(
                 "echo", 0, System.currentTimeMillis(), SAME_PARTITION_KEY, DOCUMENT);
